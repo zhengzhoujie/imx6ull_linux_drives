@@ -1,36 +1,39 @@
 #ifndef GESTURETHREAD_H
 #define GESTURETHREAD_H
 
-#include <QThread>
+#include "detectionresult.h"
+#include "yolodetector.h"
+
 #include <QImage>
 #include <QMutex>
-#include <QWaitCondition>
-#include <QString>
-#include <QRect>
 #include <QSize>
+#include <QString>
+#include <QThread>
+#include <QWaitCondition>
 
 class GestureThread : public QThread
 {
     Q_OBJECT
 
 public:
-    explicit GestureThread(QObject *parent = nullptr);
+    explicit GestureThread(const QString &modelPath,
+                           const QString &labelPath,
+                           QObject *parent = nullptr);
     ~GestureThread();
 
     void submitFrame(const QImage &img, const QSize &originalSize);
     void stop();
 
 signals:
-    void gestureReady(const QString &result, const QRect &box);
+    void detectionsReady(const QVector<DetectionResult> &detections);
+    void errorOccurred(const QString &message);
 
 protected:
     void run() override;
 
 private:
-    bool recognizeGesture(const QImage &img,
-                          const QSize &originalSize,
-                          QString &result,
-                          QRect &box);
+    QVector<DetectionResult> detectObjects(const QImage &img,
+                                           const QSize &originalSize);
 
 private:
     QMutex mutex;
@@ -38,6 +41,9 @@ private:
 
     QImage latestFrame;
     QSize latestOriginalSize;
+    QString modelPath;
+    QString labelPath;
+    YoloDetector detector;
 
     bool hasFrame;
     bool running;

@@ -22,6 +22,14 @@ ui_*.h
 # Local output
 out/
 
+# Model conversion environments and intermediate artifacts
+.mamba_root/
+rknn_env/
+tools/micromamba/
+check*.onnx
+*.onnx
+*.pt
+
 # Editor/system files
 *~
 .DS_Store
