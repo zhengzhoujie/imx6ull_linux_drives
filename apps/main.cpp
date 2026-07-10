@@ -66,17 +66,12 @@ int main(int argc, char *argv[])
     CameraThread camera(videoDev, 1920, 1080);
     GestureThread gesture(modelPath, labelPath);
 
-    int frameCount = 0;
 
-    QObject::connect(&camera, &CameraThread::imageReady,
-                     [&gesture, &frameCount](const QImage &img) {
-        frameCount++;
+    // QObject::connect(&camera, &CameraThread::imageReady,
+    //                  [&gesture, &frameCount](const QImage &img) {
 
-        if (frameCount % 5 != 0)
-            return;
-
-        gesture.submitFrame(img, img.size());
-    });
+    //     gesture.submitFrame(img, img.size());
+    // });
 
     QObject::connect(&gesture, &GestureThread::detectionsReady,
                      &window,
@@ -92,8 +87,10 @@ int main(int argc, char *argv[])
     });
 
     QObject::connect(&camera, &CameraThread::imageReady,
-                     [imageLabel, &latestDetections](const QImage &img) {
-        QImage show = img.copy();
+                     [imageLabel, &gesture, &latestDetections](const QImage &img) {
+        gesture.submitFrame(img, img.size());
+        //QImage show = img.copy();
+        QImage show = img;
         QPainter painter(&show);
         painter.setFont(QFont("Arial", 42));
 

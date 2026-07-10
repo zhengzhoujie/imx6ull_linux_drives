@@ -66,6 +66,7 @@ Qt 程序默认打开 `/dev/video0`，通过 V4L2 multi-plane mmap 流程采集�
 也可以在启动时指定模型和标签路径：
 
 ```sh
+export LD_LIBRARY_PATH=$PWD:$LD_LIBRARY_PATH
 ./camera_qt /userdata/models/yolov8.rknn /userdata/models/labels.txt
 ```
 
